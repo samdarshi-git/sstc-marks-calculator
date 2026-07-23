@@ -1,0 +1,318 @@
+<!-- templates\print.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<title>College Result Report</title>
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='bootstrap.min.css') }}">
+<style>
+
+@page{
+    size:A4 landscape;
+    margin:8mm;
+}
+
+body{
+    font-family:Arial, Helvetica, sans-serif;
+    background:#fff;
+    color:#222;
+    margin:0;
+    padding:0;  
+}
+
+.container{
+    padding:0;
+    margin:0;
+    max-width:100%;
+}
+
+.header{
+    text-align:center;
+    margin-bottom:8px;
+}
+
+.header h2{
+    color:#1c3faa;
+    margin-bottom:2px;
+    font-weight:700;
+}
+
+.header p{
+    color:#666;
+    margin-bottom:15px;
+}
+
+.details{
+    width:100%;
+    border-collapse:collapse;
+    margin-bottom:15px;
+}
+
+.details td{
+    padding:4px 8px;
+    font-size:15px;
+}
+
+hr{
+    margin:8px 0 12px;
+}
+
+.section-title,
+.graph-title{
+
+    text-align:center;
+
+    color:#1c3faa;
+
+    font-size:22px;
+
+    font-weight:700;
+
+    margin-bottom:12px;
+
+}
+
+.row-flex,
+.graph-row,
+table{
+    page-break-inside:avoid;
+    break-inside:avoid;
+}
+
+.row-flex{
+    display:flex;
+    gap:15px;
+    align-items:flex-start;
+}
+
+.left{
+    width:40%;
+}
+
+.right{
+    width:55%;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th{
+    background:#1c6be8;
+    color:white;
+    padding:5px;
+    text-align:center;
+    border:1px solid #ccc;
+}
+
+td{
+    border:1px solid #ddd;
+    padding:5px;
+}
+
+.result-table td:first-child{
+    width:78%;
+}
+
+.result-table td:last-child{
+    width:22%;
+    text-align:right;
+    font-weight:bold;
+}
+
+.graph-row{
+    display:flex;
+    gap:20px;
+    margin-top:12px;
+}
+
+.graph{
+    flex:1;
+}
+
+.graph h5{
+    margin-bottom:6px;
+    font-size:17px;
+}
+
+.graph img{
+    width:100%;
+    height:180px;
+    object-fit:contain;
+    border:1px solid #ccc;
+}
+
+.footer{
+    margin-top:18px;
+    text-align:center;
+    font-size:8px;
+    color:#666;
+}
+
+</style>
+
+</head>
+
+<body onload="window.print()">
+
+<div class="container">
+
+<div class="header">
+
+{% if student %}
+
+<h2>{{ student }}</h2>
+
+{% if college %}
+<p>{{ college }}</p>
+{% endif %}
+
+{% endif %}
+
+<hr>
+
+</div>
+<div class="row-flex">
+
+<!-- LEFT -->
+
+<div class="left">
+
+<div class="section-title">
+
+Semester Details
+
+</div>
+
+<table>
+
+<tr>
+
+<th>Semester</th>
+<th>Marks</th>
+<th>SPI</th>
+
+</tr>
+
+{% for i in range(8) %}
+
+<tr>
+
+<td>Semester {{i+1}}</td>
+<td>{{marks[i]}}</td>
+<td>{{spi[i]}}</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+<!-- RIGHT -->
+
+<div class="right">
+
+<div class="section-title">
+
+Calculated Results
+
+</div>
+
+<table class="result-table">
+
+<tr>
+<th><b>Final CPI (Half of first two semesters + remaining)</b></td>
+<th>{{result.cpi1}}</td>
+</tr>
+
+<tr>
+<td>CPI × 9.5</td>
+<td>{{result.p1_cpi1}} %</td>
+</tr>
+
+<tr>
+<td>(CPI − 0.5) × 10</td>
+<td>{{result.p2_cpi1}} %</td>
+</tr>
+
+<tr>
+<td>Total Marks ÷ 80</td>
+<td>{{result.p3}} %</td>
+</tr>
+
+<tr>
+<td>Half of first two semesters + remaining ÷ 70</td>
+<td>{{result.p4}} %</td>
+</tr>
+
+{% if result.p5 is not none %}
+
+<tr>
+<td>Half of first two years + remaining ÷ 60</td>
+<td>{{result.p5}} %</td>
+</tr>
+
+<tr>
+<td colspan="2" style="background:#f7f7f7;"></td>
+</tr>
+
+<tr>
+<td><b>Final CPI (Method 2)</b></td>
+<td>{{result.cpi2}}</td>
+</tr>
+
+<tr>
+<td>CPI × 9.5</td>
+<td>{{result.p1_cpi2}} %</td>
+</tr>
+
+<tr>
+<td>(CPI − 0.5) × 10</td>
+<td>{{result.p2_cpi2}} %</td>
+</tr>
+
+{% endif %}
+
+</table>
+
+</div>
+
+</div>
+
+<div class="graph-row">
+
+<div class="graph">
+
+<h5 class ="graph-title">Semester-wise Marks Trend</h5>
+
+<img src="{{ marks_graph }}" alt="Marks Graph">
+
+</div>
+
+<div class="graph">
+
+<h5 class ="graph-title">Semester-wise SPI Trend</h5>
+
+<img src="{{ spi_graph }}" alt="SPI Graph">
+
+</div>
+
+</div>
+
+<div class="footer">
+
+Generated using College Result Calculator
+
+</div>
+
+</div>
+
+</body>
+
+</html>
